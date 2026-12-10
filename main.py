@@ -1,5 +1,7 @@
 from pathlib import Path
-import psycopg2
+from dbConnect import *
+import customtkinter as ctk
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -7,9 +9,11 @@ configDB = BASE_DIR / "config.conf" / "dbConfig.conf"
 
 class Main:
     def __init__(self):
+
+
         self.localDb = None
 
-        self.localDbParm = "psycopg2.connect"
+        self.localDbParm = "database"
         self.dbName = ""
         self.dbUser = ""
         self.dbPassword = ""
@@ -17,7 +21,23 @@ class Main:
         self.dbPort = ""
 
         self.readConfigDB()
-        self.dbConnecting()
+        self.localDb = ConnectionCT(self.dbName, self.dbUser, self.dbPassword, self.dbHost, self.dbPort)
+        if self.localDb is None:
+            raise RuntimeError("Cannot connect to database")
+
+    app = ctk.CTk()
+    app.title("Диспетчерская грузового такси")
+    app.geometry("900x600")
+
+    tabview = ctk.CTkTabview(app)
+    tabview.pack(padx=20, pady=20, fill="both", expand=True)
+
+    tabview.add("Машины")
+    tabview.add("Заявки")
+    tabview.add("Подбор")
+
+    app.mainloop()
+
 
     def readConfigDB(self):
         fIn = open(configDB, "r", 1)
@@ -33,18 +53,6 @@ class Main:
         self.dbPassword = cfg[self.localDbParm].get("password")
         self.dbHost = cfg[self.localDbParm].get("host")
         self.dbPort = cfg[self.localDbParm].get("port")
-
-    def dbConnecting(self):
-        try:
-            self.localDb = psycopg2.connect(
-                dbname = self.dbName,
-                user = self.dbUser,
-                password = self.dbPassword,
-                host = self.dbHost,
-                port = self.dbPort)
-            print("Connected to database %s" % self.dbName)
-        except Exception as e:
-            print("Cannot connect to database %s" % self.dbName)
 
 
 if "__main__" == __name__:
